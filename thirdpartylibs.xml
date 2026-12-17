@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <libraries>
     <library>
-        <location>javascript/mermaid.js</location>
+        <location>javascript/mermaid.min.js</location>
         <name>Mermaid</name>
-        <version>11.12.2</version>
+        <version>13.0.0</version>
         <license>MIT</license>
         <licenseversion></licenseversion>
     </library>

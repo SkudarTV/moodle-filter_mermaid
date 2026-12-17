@@ -48,10 +48,7 @@ class text_filter extends moodle_text_filter {
             }
 
             $text .= <<<HTML
-                <script type="module">
-                    import mermaid from '$CFG->wwwroot/filter/mermaid/javascript/mermaid.esm.min.mjs';
-                    mermaid.initialize({ startOnLoad: true });
-                </script>
+                <script src="$CFG->wwwroot/filter/mermaid/javascript/mermaid.min.js"></script>
             HTML;
         }
         return $text;
