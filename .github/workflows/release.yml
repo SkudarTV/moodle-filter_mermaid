@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches version.php
+        run: |
+          release=$(sed -n "s/^\$plugin->release *= *'\(.*\)';.*/\1/p" version.php)
+          if [ "$release" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME but version.php says $release."
+            exit 1
+          fi
+
+  tests:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  github-release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin zip
+        run: git archive --format=zip --prefix=mermaid/ -o "filter_mermaid-$GITHUB_REF_NAME.zip" HEAD
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mermaid=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' thirdpartylibs.xml)
+          gh release create "$GITHUB_REF_NAME" "filter_mermaid-$GITHUB_REF_NAME.zip" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes "Bundled library: Mermaid $mermaid." --generate-notes
+
+  marketplace:
+    needs: github-release
+    uses: moodlehq/moodle-plugin-release/.github/workflows/moodle-release.yml@main
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      MOODLE_MARKETPLACE_TOKEN: ${{ secrets.MOODLE_MARKETPLACE_TOKEN }}
