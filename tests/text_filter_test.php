@@ -48,7 +48,7 @@ final class text_filter_test extends \advanced_testcase {
      */
     public function test_diagram_is_converted(): void {
         $result = $this->filter('[mermaid]graph TD<br>A--&gt;B<script>x</script>[/mermaid]');
-        $this->assertStringContainsString("<pre class=\"mermaid\">graph TD\nA--&gt;Bx</pre>", $result);
+        $this->assertStringContainsString("<pre class=\"filter_mermaid\">graph TD\nA--&gt;Bx</pre>", $result);
     }
 
     /**
@@ -56,7 +56,7 @@ final class text_filter_test extends \advanced_testcase {
      */
     public function test_script_is_added_once(): void {
         $result = $this->filter('[mermaid]a[/mermaid] [mermaid]b[/mermaid]');
-        $this->assertSame(2, substr_count($result, '<pre class="mermaid">'));
+        $this->assertSame(2, substr_count($result, '<pre class="filter_mermaid">'));
         $this->assertSame(1, substr_count($result, 'mermaid.min.js'));
     }
 
@@ -68,5 +68,16 @@ final class text_filter_test extends \advanced_testcase {
         $file = __DIR__ . '/../' . $library->location;
         $this->assertFileExists($file);
         $this->assertStringContainsString('"' . $library->version . '"', file_get_contents($file));
+    }
+
+    /**
+     * The setting switches Mermaid to its strictest level.
+     */
+    public function test_block_external_setting(): void {
+        $this->resetAfterTest();
+        $this->assertStringContainsString("securityLevel: 'strict' ", $this->filter('[mermaid]a[/mermaid]'));
+
+        set_config('blockexternal', 1, 'filter_mermaid');
+        $this->assertStringContainsString("securityLevel: 'stricter' ", $this->filter('[mermaid]a[/mermaid]'));
     }
 }

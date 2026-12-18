@@ -23,4 +23,6 @@
  */
 
 $string['filtername'] = 'Mermaid';
+$string['blockexternal'] = 'Block external resources';
+$string['blockexternal_desc'] = 'Diagrams cannot load images from other websites. Links to other websites are also removed from diagrams.';
 $string['privacy:metadata'] = 'The Mermaid filter does not store any personal data.';

@@ -23,10 +23,10 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-$plugin->version   = 2026121700;
+$plugin->version   = 2026121800;
 $plugin->requires  = 2025041402;
 $plugin->supported = [500, 503];
 $plugin->component = 'filter_mermaid';
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = 'v0.4.1';
+$plugin->release = 'v0.5.0';
 $plugin->dependencies = [];
