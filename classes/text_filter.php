@@ -44,11 +44,16 @@ class text_filter extends moodle_text_filter {
         if ($result > 0) {
             foreach ($matches[2] as $idx => $code) {
                 $code = strip_tags(str_replace('<br>', PHP_EOL, $code));
-                $text = str_replace($matches[0][$idx], '<pre class="mermaid">' . $code . '</pre>', $text);
+                $text = str_replace($matches[0][$idx], '<pre class="filter_mermaid">' . $code . '</pre>', $text);
             }
 
+            $level = get_config('filter_mermaid', 'blockexternal') ? 'stricter' : 'strict';
             $text .= <<<HTML
                 <script src="$CFG->wwwroot/filter/mermaid/javascript/mermaid.min.js"></script>
+                <script>
+                    mermaid.initialize({ startOnLoad: false, securityLevel: '$level' });
+                    mermaid.run({ querySelector: '.filter_mermaid', suppressErrors: true });
+                </script>
             HTML;
         }
         return $text;
